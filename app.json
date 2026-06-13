@@ -39,6 +39,19 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "ec23dc5a-e381-44e2-af6d-1e87720eafef"
+      }
+    },
+    "owner": "uzairashraf.dev",
+    "runtimeVersion": {
+      "policy": "sdkVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/ec23dc5a-e381-44e2-af6d-1e87720eafef"
     }
   }
 }

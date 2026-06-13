@@ -91,9 +91,9 @@ export default function Onboarding() {
           entering={FadeInRight.duration(300)}
           style={{ flex: 1, justifyContent: 'center', gap: Spacing.three }}>
           <AppText style={{ fontSize: 56 }}>🌿</AppText>
-          <AppText variant="display">physiofyi</AppText>
+          <AppText variant="display">PhysioFyi</AppText>
           <AppText variant="title" style={{ fontSize: 28 }}>
-            Recovery happens between appointments.
+            Recovery happens at home.
           </AppText>
           <AppText variant="body" tone="secondary">
             Tell us about your injury, set a plan you can actually stick to, and watch your
