@@ -38,9 +38,13 @@ interface StoreValue extends AppState {
   level: LevelInfo;
   badges: Badge[];
   todayLog: SessionLog | null;
+  /** Raw persisted state, for syncing to the cloud. */
+  snapshot: AppState;
   completeOnboarding: (profile: UserProfile, plan: Plan) => void;
   logSession: (completedExerciseIds: string[], pain: number | null) => SessionLog;
   updatePlan: (plan: Plan) => void;
+  /** Replace the whole state, e.g. when hydrating from the cloud on login. */
+  replaceAll: (next: AppState) => void;
   resetAll: () => void;
 }
 
@@ -98,6 +102,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setState((s) => ({ ...s, plan }));
   }, []);
 
+  const replaceAll = useCallback((next: AppState) => {
+    setState(next);
+  }, []);
+
   const resetAll = useCallback(() => {
     setState(EMPTY);
     AsyncStorage.removeItem(STORAGE_KEY).catch(() => {});
@@ -113,12 +121,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       level: computeLevel(state.xp),
       badges: computeBadges(state.plan, state.logs),
       todayLog: state.logs.find((l) => l.date === today) ?? null,
+      snapshot: state,
       completeOnboarding,
       logSession,
       updatePlan,
+      replaceAll,
       resetAll,
     };
-  }, [state, ready, completeOnboarding, logSession, updatePlan, resetAll]);
+  }, [state, ready, completeOnboarding, logSession, updatePlan, replaceAll, resetAll]);
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

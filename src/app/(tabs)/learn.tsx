@@ -6,15 +6,24 @@ import { Card } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { useAuth } from '@/lib/auth';
 import { GUIDES } from '@/lib/content';
 import { useStore } from '@/lib/store';
 
 export default function Learn() {
   const t = useTheme();
   const { profile, resetAll } = useStore();
+  const { user, isGuest, signOut } = useAuth();
 
   if (!profile) return null;
   const guide = GUIDES[profile.area];
+
+  const confirmSignOut = () => {
+    Alert.alert('Sign out?', 'Your synced data stays safe in your account.', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Sign out', style: 'destructive', onPress: () => void signOut() },
+    ]);
+  };
 
   const confirmReset = () => {
     Alert.alert(
@@ -59,7 +68,23 @@ export default function Learn() {
           </AppText>
         </Card>
 
-        <View style={{ marginTop: Spacing.four, gap: Spacing.one }}>
+        <Card style={{ gap: Spacing.two, marginTop: Spacing.two }}>
+          <AppText variant="label" tone="tertiary">
+            Account
+          </AppText>
+          <AppText variant="body">
+            {isGuest
+              ? 'You’re using PhysioFyi as a guest — your data lives only on this device.'
+              : `Signed in as ${user?.email ?? 'your account'}. Your recovery syncs across devices.`}
+          </AppText>
+          {isGuest ? (
+            <Button title="Sign in to sync" variant="secondary" onPress={() => void signOut()} />
+          ) : (
+            <Button title="Sign out" variant="secondary" onPress={confirmSignOut} />
+          )}
+        </Card>
+
+        <View style={{ marginTop: Spacing.two, gap: Spacing.one }}>
           <AppText variant="caption" tone="tertiary" style={{ textAlign: 'center' }}>
             Recovering from something new?
           </AppText>
