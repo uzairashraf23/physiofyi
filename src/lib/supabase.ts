@@ -2,7 +2,7 @@ import 'react-native-url-polyfill/auto';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
-import { AppState as RNAppState } from 'react-native';
+import { AppState as RNAppState, Platform } from 'react-native';
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
@@ -14,6 +14,8 @@ const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
  */
 export const isSupabaseConfigured = Boolean(url && anonKey);
 
+const isWeb = Platform.OS === 'web';
+
 // Fall back to harmless placeholders so importing this module never throws;
 // callers gate real usage on `isSupabaseConfigured`.
 export const supabase = createClient(
@@ -21,7 +23,10 @@ export const supabase = createClient(
   anonKey ?? 'public-anon-key',
   {
     auth: {
-      storage: AsyncStorage,
+      // AsyncStorage's web build references `window`, which breaks Expo's
+      // static web rendering (runs in Node). On web, let auth-js use its
+      // own localStorage adapter, which is guarded for server rendering.
+      ...(isWeb ? {} : { storage: AsyncStorage }),
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: false,
@@ -31,7 +36,8 @@ export const supabase = createClient(
 );
 
 // Keep tokens fresh only while the app is foregrounded (Supabase RN guidance).
-if (isSupabaseConfigured) {
+// Native only — the listener isn't meaningful during web static rendering.
+if (isSupabaseConfigured && !isWeb) {
   RNAppState.addEventListener('change', (next) => {
     if (next === 'active') supabase.auth.startAutoRefresh();
     else supabase.auth.stopAutoRefresh();
